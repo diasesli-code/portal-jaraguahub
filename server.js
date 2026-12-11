@@ -2,11 +2,22 @@ const express = require('express');
 const path = require('path');
 
 const app = express();
+
+// Redirecionamento permanente (301) de www para o domínio principal
+app.use((req, res, next) => {
+  const host = (req.headers.host || '').toLowerCase();
+  if (host.startsWith('www.')) {
+    const dominioSemWww = host.replace(/^www\./, '');
+    return res.redirect(301, `https://${dominioSemWww}${req.originalUrl}`);
+  }
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/ads.txt', (req, res) => {
-    res.type('text/plain');
-    res.send("google.com, pub-8825698523285344, DIRECT, f08c47fec0942fa0");
+  res.type('text/plain');
+  res.send("google.com, pub-8825698523285344, DIRECT, f08c47fec0942fa0");
 });
 
 app.get('/robots.txt', (req, res) => {
